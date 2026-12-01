@@ -45,3 +45,9 @@ body.admin{min-height:100vh;min-height:100dvh}
 .ad-ok{color:var(--good);font-weight:600}
 .ad-report{font-size:14px;margin:12px 0}
 .ad-report li{margin:3px 0}
+.ad-pick{margin:4px 0 14px}
+.ad-pick-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px}
+.ad-pick-head .hint{margin:0}
+.ad-map{height:360px;border:1px solid var(--line);border-radius:8px;background:#e9f0f4;cursor:crosshair}
+.ad-map .leaflet-container{font:inherit}
+@media (max-width:600px){.ad-map{height:300px}.ad-pick-head{flex-direction:column;align-items:flex-start}}
