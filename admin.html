@@ -6,11 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c2027" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Admin - Eswatini TB Map</title>
 <link rel="icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
 <link rel="stylesheet" href="assets/app.css">
 <link rel="stylesheet" href="assets/admin.css">
+<script src="assets/leaflet/leaflet.js" defer></script>
 <script src="assets/tbdata.js" defer></script>
 <script src="assets/tb-data.enc.js" defer></script>
 <script src="assets/cohort-data.enc.js" defer></script>
@@ -112,6 +114,13 @@
           <label>Outcome<select id="mStatus" required><option value="">Choose</option><option>Alive</option><option>Died</option></select></label>
           <label>Latitude <small>(optional)</small><input id="mLat" inputmode="decimal" placeholder="-26.3167"></label>
           <label>Longitude <small>(optional)</small><input id="mLon" inputmode="decimal" placeholder="31.1333"></label>
+        </div>
+        <div class="ad-pick">
+          <div class="ad-pick-head">
+            <span class="hint">Click the map to set the latitude and longitude, or type them above. Leave them empty to place the patient near others in the same area. Grey dots are patients already in the data.</span>
+            <button class="btn btn-sm" type="button" id="mClearLoc">Clear location</button>
+          </div>
+          <div id="mMap" class="ad-map" role="application" aria-label="Map of Eswatini: click to choose the patient's location"></div>
         </div>
         <datalist id="dlRegion"></datalist><datalist id="dlCons"></datalist><datalist id="dlArea"></datalist>
         <button class="btn" type="submit">Add to the list</button>

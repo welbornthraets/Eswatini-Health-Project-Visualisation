@@ -134,7 +134,48 @@
   });
 
   /* ---------------- tools ---------------- */
-  function openTools(){ show("tools", true); renderStats(); }
+  function openTools(){ show("tools", true); renderStats(); initPicker(); }
+
+  /* ---------------- location picker map ---------------- */
+  // Click the map to fill in latitude/longitude; typing coordinates moves the pin.
+  const BOUNDS = [[-27.45, 30.75], [-25.65, 32.2]];
+  let pmap = null, pin = null, dots = null;
+  function initPicker(){
+    if (pmap || !window.L) { refreshDots(); return; }
+    pmap = L.map("mMap", {minZoom:8, maxZoom:18, maxBounds:L.latLngBounds(BOUNDS).pad(0.15)}).fitBounds(BOUNDS);
+    pmap.attributionControl.setPrefix(false);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; OpenStreetMap contributors"}).addTo(pmap);
+    dots = L.layerGroup().addTo(pmap);
+    refreshDots();
+    pmap.on("click", e => {
+      const lat = e.latlng.lat, lon = e.latlng.lng;
+      if (lat < -27.5 || lat > -25.6 || lon < 30.7 || lon > 32.2) return err("manualError", "That point is outside Eswatini. Click inside the country.");
+      err("manualError");
+      $("mLat").value = lat.toFixed(5); $("mLon").value = lon.toFixed(5);
+      setPin(lat, lon, false);
+    });
+    ["mLat","mLon"].forEach(id => $(id).addEventListener("input", () => {
+      const lat = Number($("mLat").value), lon = Number($("mLon").value);
+      if ($("mLat").value && $("mLon").value && lat >= -27.5 && lat <= -25.6 && lon >= 30.7 && lon <= 32.2) setPin(lat, lon, true);
+      else if (!$("mLat").value && !$("mLon").value) clearPin();
+    }));
+    $("mClearLoc").addEventListener("click", () => { $("mLat").value = $("mLon").value = ""; clearPin(); });
+    // The map starts inside a section that may have been hidden; let Leaflet measure it once shown.
+    setTimeout(() => pmap.invalidateSize(), 0);
+  }
+  function setPin(lat, lon, pan){
+    if (!pmap) return;
+    if (!pin) pin = L.circleMarker([lat, lon], {radius:9, color:"#ffffff", weight:2.5, fillColor:"#b3261e", fillOpacity:1}).addTo(pmap);
+    else pin.setLatLng([lat, lon]);
+    pin.bindTooltip(lat.toFixed(5) + ", " + lon.toFixed(5), {direction:"top", offset:[0,-8]});
+    if (pan) pmap.panTo([lat, lon]);
+  }
+  function clearPin(){ if (pin){ pin.remove(); pin = null; } }
+  function refreshDots(){
+    if (!dots) return;
+    dots.clearLayers();
+    S.data.rows.concat(S.pending).forEach(r => L.circleMarker([r[12], r[13]], {radius:3, weight:0, fillColor:"#6b7280", fillOpacity:.6, interactive:false}).addTo(dots));
+  }
   function renderStats(){
     const rows = S.data.rows, died = rows.filter(r => r[9] === "Died").length, est = rows.filter(r => r[14] === "estimated").length;
     const regions = new Set(rows.map(r => r[3])).size;
@@ -226,10 +267,12 @@
     if (res.errors.length) return err("manualError", res.errors[0].message.replace(/^./, c => c.toUpperCase()) + ".");
     S.pending.push(res.rows[0]);
     ["mId","mAge","mLat","mLon"].forEach(id => $(id).value = "");
+    clearPin(); refreshDots();
     $("mId").focus();
     renderPending();
   });
   function renderPending(){
+    refreshDots();
     const box = $("manualList"); box.textContent = "";
     show("manualList", S.pending.length > 0); show("manualSave", S.pending.length > 0);
     if (!S.pending.length) return;
